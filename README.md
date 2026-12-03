@@ -1,3 +1,6 @@
+Please visit the course wiki page at: https://enme480.github.io/labs/week-13/
+
+<!-- 
 # Week 13-15 — Final Project
 
 ## Objective
@@ -347,11 +350,11 @@ This script is where you will sequence and strategize the pick-and-place process
       ```
       ros2 run enme480_project main_pipeline
       ```
-
+<!--
 ## Submission Requirements
 
 One single PDF containing the following:
 
 - Pseudo code for detecting and moving the block  (no specific format to be followed)
 - Math for camera frame to table frame (your intuition behind the perspective warping, and transformation from camera frame to image frame)
-- Video of pick and place task on UR3e (as a link (GDrive/YouTube) in the report)
+- Video of pick and place task on UR3e (as a link (GDrive/YouTube) in the report) 
