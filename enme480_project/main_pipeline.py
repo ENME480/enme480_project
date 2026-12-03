@@ -421,6 +421,10 @@ def main():
                 break
             spin_all(0.1)
 
+        """
+        For the tower stacking parts of the project, change dest_pose to a vertical stack
+        """
+        
         # Define destination positions for each block. These are recommended sorting positions for different colors. The given z is the lowest level in the stack
         dest_pose = [
             (0.1, -0.1, 0.057, 0), # Yellow Drop Off 
