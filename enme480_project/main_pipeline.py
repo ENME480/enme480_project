@@ -113,7 +113,7 @@ class UR3eController(Node):
             self.digital_in_0 = 0
         # self.digital_in_0 = msg.dig_in & 1  
 
-    def move_arm(self, dest, timeout=10.0):
+    def move_arm(self, dest, toggle_state=False, timeout=10.0):
 
         """
         Command the UR3e arm to move to a joint-space goal.
@@ -146,8 +146,6 @@ class UR3eController(Node):
         #   3. Set `msg.v` and `msg.a` using `self.vel` and `self.accel`,
         #      so that all arm moves are executed with the configured speed.
         #   4. Set `msg.io_0` to reflect the current gripper state
-        #      (e.g., based on `self.gripper_toggle_state` or similar logic),
-        #      but do NOT toggle the gripper here.
         #   5. Publish the message on `self.pub_command` to send it to the
         #      UR3e control interface.
         #
@@ -167,62 +165,6 @@ class UR3eController(Node):
                     f"Timeout waiting for arm to reach destination. "
                     f"Joint errors: {['%.4f' % e for e in err]}"
                 )
-                break
-            spin_all(0.05)
-
-    def gripper_control(self, toggle_state, timeout=5.0):
-
-        """
-        Command the UR3e gripper on or off while holding the current pose.
-
-        - `toggle_state` is a boolean indicating the desired gripper vacuum
-          state (`True` for suction on, `False` for suction off).
-        - Inside the YOUR CODE section you must create and publish a
-          `CommandUR3e` message that:
-              - Keeps `destination` equal to the robot's current joint position
-                (i.e., no motion in joint space).
-              - Uses the standard velocity and acceleration (`self.vel`,
-                `self.accel`) to maintain consistency with other commands.
-              - Sets `io_0` according to `toggle_state` so the gripper is
-                actually toggled.
-        - The loop below waits until the command has been applied or until
-          `timeout` seconds have elapsed.
-        """
-
-        # CommandUR3e.msg:
-        #         float64[] destination  ----> joint angles
-        #         float64 v ----> velocity
-        #         float64 a ----> acceleration
-        #         bool io_0 ----> vacuum gripper input (True/False)
-
-        ################## YOUR CODE STARTS HERE ##################################
-        # EXPECTATION: Construct a CommandUR3e message to toggle the gripper.
-        #
-        # Typical steps to implement here:
-        #   1. Create an instance of CommandUR3e.
-        #   2. Set `msg.destination` to `self.current_position` so the robot
-        #      holds its current joint configuration.
-        #   3. Set `msg.v` and `msg.a` using `self.vel` and `self.accel`
-        #      (even though no motion is desired, these fields must be valid).
-        #   4. Set `msg.io_0` based on the `toggle_state` argument
-        #      (True -> vacuum on, False -> vacuum off).
-        #   5. Update any internal gripper state variables if needed
-        #      (e.g., `self.gripper_toggle_state`) so the rest of the system
-        #      knows the intended gripper command.
-        #   6. Publish the message on `self.pub_command`.
-        #
-        # The waiting loop below checks `self.at_goal(self.current_position)`
-        # to allow time for the gripper state to take effect.
-
-
-
-        ################## YOUR CODE ENDS HERE ##################################
-
-        # Wait until the robot reaches the goal
-        start = time.time()
-        while rclpy.ok() and not self.at_goal(self.current_position):
-            if time.time() - start > timeout:
-                self.get_logger().warn("Timeout waiting for gripper command to apply.")
                 break
             spin_all(0.05)
 
@@ -276,7 +218,7 @@ class BlockMover:
           `[x, y, z, yaw]` in the table frame.
         - Inside the YOUR CODE section you must define a complete pick-and-place
           sequence that uses inverse kinematics (via `ik`) and the controller
-          methods (`move_arm`, `gripper_control`) to:
+          methods (`move_arm`) to:
               1. Move above the block at `initial_position` using a safe Z.
               2. Move down to grasp height and turn the gripper on.
               3. Lift the block back to a safe height.
@@ -293,16 +235,14 @@ class BlockMover:
         #   1. Use the provided `ik` function to convert the table-frame
         #      poses (`initial_position` and `final_position`) into joint
         #      configurations for the UR3e.
-        #   2. Call `self.ur3e_controller.move_arm(...)` to move to:
+        #   2. Call `self.ur3e_controller.move_arm(...)` with the approporiate gripper toggle state to move to:
         #        - A safe approach height above the initial block,
         #        - A lower height to grip the block,
         #        - A lift height after gripping,
         #        - A safe approach height above the final location,
         #        - A lower height to drop the block,
         #        - A lift or retreat height after release.
-        #   3. Call `self.ur3e_controller.gripper_control(True/False)` at the
-        #      right times to turn suction on for pickup and off for release.
-        #   4. Respect `self.intermediate_height` as a safe Z offset to avoid
+        #   3. Respect `self.intermediate_height` as a safe Z offset to avoid
         #      collisions with the environment.
         #
         # All motion planning, sequencing, and choice of heights are left for
