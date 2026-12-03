@@ -44,8 +44,8 @@ class PerspectiveCalibrator(Node):
 
         # Same save path you used later
         self.output_path = (
-            '/home/enme480_docker/enme480_ws/src/enme480_project_solved/'
-            'enme480_project_solved/perspective_matrix.npy'
+            '/home/enme480_docker/enme480_ws/src/enme480_project/'
+            'enme480_project/perspective_matrix.npy'
         )
 
     def mouse_callback(self, event, x, y, flags, param):
